@@ -19,7 +19,11 @@ DDC_INPUT_MINI=17
 # Release monitor: ignores DDC. Switches because the Mac giving it up disconnects it,
 # and the monitor's auto input switch falls to the other Mac's signal.
 REL_MON="CHANGE-ME"
-REL_COLOR_MODE="10bit SDR RGB Full"     # forced after it reconnects to the laptop (see README: washed-out colors). Empty = skip.
+# Optional input-switch command for it (LG's own DDC code, VCP 0xF4; empty = rely on auto input switch alone).
+# LG values: HDMI1=144, HDMI2=145, DisplayPort=208, USB-C=209. Test one: betterdisplaycli set --namelike=X --ddcAlt=208 --vcp=0xF4
+REL_INPUT_LAPTOP=""
+REL_INPUT_MINI=""
+REL_COLOR_MODE="SDR RGB Full"         # forced after it reconnects to the laptop (deepest bit depth on offer). Empty = skip.
 
 # DisplayLink monitor: the laptop can't DDC it. Quitting DisplayLink releases it, the desktop disconnecting it brings it back.
 DL_MON="CHANGE-ME"
@@ -27,4 +31,5 @@ DL_APP="DisplayLink Manager"
 DL_WAIT=12                              # max seconds to wait for it to appear after DisplayLink starts
 
 # --- Timing ---------------------------------------------------------------
-STALE=8                                 # desktop takes over after this many seconds without a heartbeat
+STALE=30                                # desktop takes over after this many seconds without a heartbeat (lid closed, asleep).
+                                        # Normal unplugs are announced instantly; keep this long so a busy laptop is never mistaken for gone.

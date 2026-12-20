@@ -38,7 +38,7 @@ Each monitor is cabled to both Macs, on two different inputs. The scripts switch
 | Kind | What's special about it | How it switches |
 |---|---|---|
 | **DDC monitor** | Accepts input switch commands. | The Mac mini sends the command. It's always wired straight into this monitor, so it can reach the monitor whichever input is showing. |
-| **Release monitor** | Ignores DDC. | The Mac giving the monitor up disconnects it in software. The monitor loses that signal, and its **auto input switch** falls over to the other Mac. |
+| **Release monitor** | Ignores standard DDC input switching. | The Mac giving the monitor up disconnects it in software. The monitor loses that signal, and its **auto input switch** falls over to the other Mac. If it takes its maker's own input command (many LGs do: `REL_INPUT_LAPTOP` / `REL_INPUT_MINI`), both Macs also send that, which is more reliable: some monitors' auto input switch never settles on a laptop's HDMI port and keeps dropping the link. |
 | **DisplayLink monitor** | No DDC through DisplayLink. | Like the release monitor, except that on the laptop, quitting DisplayLink Manager is the release. |
 
 Disconnecting in software is also how windows get handled. When a Mac stops showing a monitor, macOS treats that monitor as unplugged and moves its windows to the screens you can see.
@@ -46,8 +46,10 @@ Disconnecting in software is also how windows get handled. When a Mac stops show
 **Unplugging.** A small loop on the laptop checks for the dock every 2 seconds and tells the mini "still here":
 
 - When the dock disappears, the laptop tells the mini over Wi-Fi to take every monitor. That takes about 3 seconds.
-- If that message never arrives (lid closed, laptop asleep), the mini notices the missing check-ins after a few seconds and takes over anyway.
+- If that message never arrives (lid closed, laptop asleep), the mini notices the missing check-ins after about 30 seconds and takes over anyway.
 - When the dock comes back, the laptop switches to `split`.
+- If the dock drops off for a moment (a loose cable or a flaky dock), nothing happens. It has to be gone for 2 seconds.
+- Monitors can be wired through the dock or straight into the laptop, and the cables can go back in in any order. On unplug, the laptop lets go of any that are still connected. While docked, the loop keeps each monitor where the current mode wants it: a monitor whose cable went in after the switch, one that BetterDisplay keeps disconnected from before the unplug, or a DDC monitor whose auto input switch jumped to a new cable is put back within a few seconds.
 
 While unplugged, the loop only checks for the dock every 10 seconds, with no network traffic, so the battery cost is negligible.
 
@@ -115,7 +117,7 @@ To get both input codes for the DDC monitor, switch it to each Mac by hand and r
 ```bash
 ./install.sh
 ```
-This copies the watcher and your config to the Mac mini, starts the background jobs on both Macs, and creates three launcher apps in `~/Applications/Desk Switch`. If you change `config.sh` later, run it again.
+This copies the watcher and your config to the Mac mini, starts the background jobs on both Macs, and creates three launcher apps in `~/Applications/Desk Switch`. If you change `config.sh` or the scripts later, run it again: the background jobs keep running the old code until it restarts them.
 
 To remove everything: `./install.sh --uninstall`.
 
@@ -140,7 +142,7 @@ These are all in `config.sh`.
 |---|---|---|
 | `STALE` | 8s | The Mac mini takes over when it shouldn't (raise it), or too slowly after the lid closes (lower it) |
 | `DL_WAIT` | 12s | The DisplayLink monitor bounces back to the Mac mini (raise it) |
-| `REL_COLOR_MODE` | `10bit SDR RGB Full` | Your monitor lists a different full-range mode, or you want to skip the color fix (leave it empty) |
+| `REL_COLOR_MODE` | `SDR RGB Full` | Your monitor lists a different full-range mode, or you want to skip the color fix (leave it empty) |
 
 ## License
 
